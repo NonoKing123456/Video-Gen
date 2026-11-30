@@ -8,7 +8,7 @@
 
 ## ⬇ 下载成片
 
-到 **[Releases 页面](https://github.com/NonoKing123456/deep-sea-library/releases/latest)** 下载：
+到 **[Releases 页面](https://github.com/NonoKing123456/Video-Gen/releases/tag/v9)** 下载：
 
 - `deep-sea-library_v9_1080p24.mp4`：原画质，1920×1080 / 24fps / 90 秒，约 124MB
 - `deep-sea-library_v9_1080p24_compressed.mp4`：压缩版，约 36MB
@@ -24,6 +24,7 @@
 需要 Node.js 和 FFmpeg。
 
 ```bash
+cd deep-sea-library
 npm install
 node src/audio.js audio/mix.wav audio/cues.txt                 # 合成声音（约 3 秒）
 node src/render.js 1920 1080 24 out.mp4 audio/mix.wav          # 渲染成片（约 4 分钟）
