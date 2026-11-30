@@ -1,0 +1,5 @@
+# 原画质导出（约 219MB，超过 GitHub 单文件 100MB 上限）放在 Releases；仓库里只放 exports_compressed/ 的压缩版
+*.mp4
+!exports_compressed/*.mp4
+*.wav
+__pycache__/
