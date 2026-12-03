@@ -71,7 +71,7 @@ function paintMist(g, w, y, hgt, c, a, R) {
     const x = R() * w, yy = y + (R() - 0.5) * hgt * 0.5, r = hgt * (0.6 + R() * 0.8);
     const gr = g.createRadialGradient(x, yy, 0, x, yy, r);
     gr.addColorStop(0, rgb(c, a * (0.5 + R() * 0.5))); gr.addColorStop(1, rgb(c, 0));
-    g.setTransform(2.6, 0, 0, 0.55, x * (1 - 2.6), yy * (1 - 0.55));
+    { const q = g.__q || 1; g.setTransform(2.6 * q, 0, 0, 0.55 * q, x * (1 - 2.6) * q, yy * (1 - 0.55) * q); }
     g.fillStyle = gr; g.fillRect(x - r, yy - r, r * 2, r * 2);
   }
   resetT(g);

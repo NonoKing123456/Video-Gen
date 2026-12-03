@@ -1,5 +1,6 @@
 // 绘画引擎：随机数、噪声、颜色、笔触
 const W = 1280, H = 720, DUR = 60;
+const Q = typeof location !== 'undefined' && new URLSearchParams(location.search).has('lo') ? 1 : 1.5; // 1.5 倍 = 1920x1080；?lo 用 720p 快速预览
 
 function rng(seed) {
   let s = (Math.floor(seed) * 2654435761) >>> 0 || 1;
@@ -34,15 +35,17 @@ function fbm(x, seed, oct = 5) {
 }
 
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// 高清画布：坐标按逻辑尺寸写，像素自动乘 Q
+function hiCanvas(w, h) { const c = mkCanvas(Math.round(w * Q), Math.round(h * Q)), g = c.getContext('2d'); g.__q = Q; g.scale(Q, Q); return c; }
 
 // 椭圆笔触（大量调用，用 setTransform 提速）
 function dab(g, x, y, len, wid, ang, c, a) {
   const co = Math.cos(ang), si = Math.sin(ang);
-  g.setTransform(co, si, -si, co, x, y);
+  const q = g.__q || 1; g.setTransform(co * q, si * q, -si * q, co * q, x * q, y * q);
   g.globalAlpha = a; g.fillStyle = rgb(c);
   g.beginPath(); g.ellipse(0, 0, len, wid, 0, 0, 6.3); g.fill();
 }
-function resetT(g) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; }
+function resetT(g) { const q = g.__q || 1; g.setTransform(q, 0, 0, q, 0, 0); g.globalAlpha = 1; }
 
 // 锥形笔画：树枝、草叶、刺
 function taper(g, x0, y0, x1, y1, w0, w1, c, a = 1, bend = 0) {
@@ -83,6 +86,8 @@ function glow(g, x, y, r, c, a) {
 // 把一层整体虚化（景深）
 function blurLayer(c, px) {
   const t = mkCanvas(c.width, c.height), g = t.getContext('2d');
-  g.filter = `blur(${px}px)`; g.drawImage(c, 0, 0);
-  const g2 = c.getContext('2d'); g2.clearRect(0, 0, c.width, c.height); g2.drawImage(t, 0, 0);
+  g.filter = `blur(${px * Q}px)`; g.drawImage(c, 0, 0);
+  const g2 = c.getContext('2d'); g2.save(); g2.setTransform(1, 0, 0, 1, 0, 0);
+  if (g2.getImageData(1, 1, 1, 1).data[3] < 250) g2.clearRect(0, 0, c.width, c.height); // 不透明底板保留原图垫边
+  g2.drawImage(t, 0, 0); g2.restore();
 }

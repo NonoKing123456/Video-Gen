@@ -1,6 +1,6 @@
 // 春 · 镜头 1：海湾晨光，大远景
 SHOTS.push({
-  t0: 0, t1: 7, xf: 0, season: 0,
+  t0: 0, t1: 7.5, xf: 0, sid: 0, season: 0,
   build(R) {
     const L = [];
     const sky = layer(0.05, W + 60), g0 = sky.g;
@@ -45,12 +45,12 @@ SHOTS.push({
   cam: u => ({ x: lerp(0, 150, easeIO(u)), y: 0, z: lerp(1, 1.035, u) }),
   after: {
     3(c, env) {
-      hero(c, env, lerp(230, 620, env.u), 624, 0.6, { season: 0 });
+      hero(c, env, lerp(230, 510, env.u), 626, 0.66, { season: 0, flowers: 15 });
       liveGrass(c, this.front, env, 1.3);
     },
   },
   top(c, env) {
-    birds(c, env.t, 520, 150, 5, 14);
+    birds(c, env.t, 840, 330, 5, 12);
     drift(c, env.t, 'petal', 26, { camX: env.cam.x });
     sunGlow(c, 60, 40, 520, [255, 226, 190], 0.22);
   },

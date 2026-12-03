@@ -1,7 +1,7 @@
 // 春 · 镜头 2：樱花大树下，中景跟拍
 const CHERRY = { bark: [70, 48, 46], barkLit: [156, 118, 104], leaf: [[192, 100, 142], [236, 164, 192], [255, 228, 238]], light: [-0.6, -0.8], dots: [[255, 252, 252], 50] };
 SHOTS.push({
-  t0: 7, t1: 12, xf: 0.7, season: 0,
+  off: true, t0: 7.5, t1: 11.25, xf: 0, sid: 1, season: 0,
   build(R) {
     const L = [];
     const sky = layer(0.05, W + 60);
@@ -28,13 +28,14 @@ SHOTS.push({
     return L;
   },
   init() {
-    this.front = makeGrass(41, { w: W + 700, y0: 718, y1: 830, count: 3800, len: [50, 190], wid: [3, 9], lean: 0.18, bands: 5,
+    this.front = makeGrass(41, { w: W + 700, y0: 722, y1: 840, count: 3800, len: [40, 130], wid: [3, 9], lean: 0.18, bands: 5,
       pal: [[30, 70, 44], [84, 138, 66], [184, 212, 116]], flowers: [[250, 182, 202], [255, 255, 255]], flowerRate: 0.012 });
   },
-  cam: u => ({ x: lerp(0, 220, easeIO(u)), y: 0, z: lerp(1.0, 1.03, u) }),
+  cam: u => ({ x: lerp(0, 190, u), y: 0, z: lerp(1.0, 1.03, u) }),
   after: {
     3(c, env) {
-      hero(c, env, lerp(260, 600, env.u), 686, 1.0, { season: 0, lean: 0.08 });
+      customer(c, env, lerp(230, 90, env.u), 684, 0.62, -1, 0);
+      hero(c, env, lerp(300, 545, env.u), 690, 1.0, { season: 0, flowers: 15, smile: 0.5 });
       liveGrass(c, this.front, env, 1.35);
     },
   },
@@ -46,11 +47,12 @@ SHOTS.push({
 
 // 春 · 镜头 3：特写 —— 一片花瓣落在老花镜上
 SHOTS.push({
-  t0: 12, t1: 15.5, xf: 0, season: 0,
+  t0: 11.25, t1: 15, xf: 0, sid: 2, season: 0,
   build(R) {
     const bg = layer(0.3, W + 200), g = bg.g;
     paintSky(g, bg.w, H, [120, 170, 214], [206, 220, 236], [240, 236, 230], R);
-    for (let i = 0; i < 6; i++) paintTree(g, R() * bg.w, 760, 2.4 + R(), CHERRY, R, { rad: 44, depth: 5 });
+    paintSea(g, bg.w, 470, 600, [132, 178, 206], [160, 202, 212], R, null, 0);
+    for (const tx of [640, 860, 1120, 1330]) paintTree(g, tx + R() * 60, 720, 2.2 + R() * 0.8, CHERRY, R, { rad: 44, depth: 5 });
     vgrad(g, 0, 560, bg.w, H - 560, [[0, [110, 150, 90], 0], [0.4, [110, 150, 90], 1], [1, [80, 120, 70], 1]]);
     blurLayer(bg.c, 9);
     // 光斑
@@ -58,22 +60,20 @@ SHOTS.push({
     return [bg];
   },
   init() {
-    this.front = makeGrass(51, { w: W + 600, y0: 770, y1: 880, count: 900, len: [120, 300], wid: [8, 18], lean: 0.2, bands: 2,
+    this.front = makeGrass(51, { w: W + 600, y0: 740, y1: 840, count: 1500, len: [50, 120], wid: [8, 16], lean: 0.2, bands: 2,
       pal: [[40, 80, 50], [90, 140, 70], [170, 206, 110]] });
   },
   cam: u => ({ x: lerp(0, 30, u), y: 0, z: lerp(1.0, 1.07, easeIO(u)) }),
   after: {
-    0(c, env) {
-      hero(c, env, 250 + env.u * 40, 720, 2.6, { season: 0, walk: 0.35, lean: 0.05 });
-      // 花瓣飘落，停在镜片上
-      const k = ease(env.u / 0.72), gx = 250 + env.u * 40 + 49 * 2.6, gy = 720 - 50 * 2.6;
-      const px = lerp(760, gx + 6, k) + Math.sin(env.t * 3) * 30 * (1 - k), py = lerp(-30, gy - 10, k);
-      withCam(c, env.cam, 1, () => {
-        c.fillStyle = 'rgba(250,196,212,0.95)';
-        c.beginPath(); c.ellipse(px, py, 11, 6, env.t * 2 * (1 - k) + 0.4, 0, 6.3); c.fill();
-        c.fillStyle = 'rgba(255,232,238,0.9)'; c.beginPath(); c.ellipse(px - 2, py - 1, 5, 2.5, 0.4, 0, 6.3); c.fill();
-      });
-      c.save(); c.filter = 'blur(4px)'; liveGrass(c, this.front, env, 1.5); c.restore();
+    0(c, env) { // 小鸟飞来，衔走一朵郁金香
+      const T = env.t - 11.25, x = 300, y = 690, S = 2.5, look = ease((T - 0.7) / 0.4), go = clamp((T - 2.1) / 1.4);
+      const left = T >= 2.1 ? 14 : 15;
+      hero(c, env, x, y, S, { season: 0, walk: 0, dist: 0, flowers: left, gaze: [look, -0.2 * look - go * 0.6], lid: lerp(0.2, 0.05, look) + (T > 1.2 && T < 1.42 ? 0.9 : 0), smile: ease((T - 1.6) / 0.5), head: lerp(0.06, -0.06, look) - ease(go * 2) * 0.16, brow: look });
+      birdTake(c, env, x, y, S, 15, 12.55, 1.85, 0);
+      const k = ease(T / 1.6), gx = x + 30 * S, gy = y - 113 * S, fall = ease((T - 2.6) / 1); // 花瓣落在镜框上，抬头时滑落
+      const qx = lerp(760, gx, k) + Math.sin(env.t * 3) * 40 * (1 - k) - fall * 60, qy = lerp(-30, gy, k) + fall * 320;
+      withCam(c, env.cam, 1, () => { c.save(); c.translate(qx, qy); c.rotate(env.t * 2 * (1 - k) + 0.3 + fall * 3); c.fillStyle = 'rgb(250,190,208)'; c.beginPath(); c.ellipse(0, 0, 12, 6.5, 0, 0, 6.3); c.fill(); c.restore(); });
+      c.save(); c.filter = 'blur(3px)'; liveGrass(c, this.front, env, 1.5); c.restore();
     },
   },
   top(c, env) { drift(c, env.t, 'petal', 30, { camX: env.cam.x, vx: -30, vy: 50 }); },

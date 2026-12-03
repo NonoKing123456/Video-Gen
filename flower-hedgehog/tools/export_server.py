@@ -1,7 +1,7 @@
 """导出服务：接收浏览器逐帧渲染的 JPEG，直接管道送进 ffmpeg 编码，最后混入配乐。
 
 用法：python tools/export_server.py <输出 mp4 路径>
-监听 127.0.0.1:8766，只接受本机请求。
+监听 127.0.0.1:9138，只接受本机请求。
   POST /start   开始一次导出（启动 ffmpeg）
   POST /frame   追加一帧（请求体为 JPEG 字节，必须按顺序发送）
   POST /audio   上传配乐 WAV
@@ -56,7 +56,7 @@ class Handler(BaseHTTPRequestHandler):
                 state.update(frames=0, done=False, error=None)
                 state["proc"] = subprocess.Popen(
                     ["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(FPS),
-                     "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
+                     "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "17",
                      "-pix_fmt", "yuv420p", "-r", str(FPS), VIDEO],
                     stdin=subprocess.PIPE)
                 return self._send(200, {"ok": True, "tmp": TMP})
@@ -78,7 +78,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise RuntimeError("视频编码失败")
                 cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", VIDEO]
                 if os.path.exists(AUDIO):
-                    cmd += ["-i", AUDIO, "-c:a", "aac", "-b:a", "192k", "-shortest"]
+                    cmd += ["-i", AUDIO, "-af", "volume=5.5dB,alimiter=limit=0.89", "-c:a", "aac", "-b:a", "192k", "-shortest"]
                 cmd += ["-c:v", "copy", "-movflags", "+faststart", OUT]
                 subprocess.run(cmd, check=True)
                 state["done"] = True
@@ -93,5 +93,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"导出服务已启动：http://127.0.0.1:8766  输出 -> {OUT}", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", 8766), Handler).serve_forever()
+    print(f"导出服务已启动：http://127.0.0.1:9138  输出 -> {OUT}", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", 9138), Handler).serve_forever()

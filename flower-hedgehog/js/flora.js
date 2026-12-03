@@ -33,19 +33,21 @@ function paintCanopyTree(g, x, y, s, pal, R, o, branch) {
   const th = (o.trunk || 70) * s * 1.3, Rc = (o.crown || 95) * s;
   const cx = x, cy = y - th - Rc * 0.55;
   const clumps = [];
-  const n = o.clumps || 18;
+  const n = Math.round((o.clumps || 18) * 1.7);
   for (let i = 0; i < n; i++) {
     const a = R() * 6.28, r = Math.sqrt(R());
     const px = cx + Math.cos(a) * r * Rc * 1.25, py = cy + Math.sin(a) * r * Rc * 0.7 - (1 - r) * Rc * 0.15;
-    clumps.push([px, py, Rc * (0.28 + R() * 0.2)]);
+    clumps.push([px, py, Rc * (0.16 + R() * R() * 0.26)]); // 大小悬殊，留出天空洞
   }
   // 主干 + 伸向叶簇的主枝
   taper(g, x, y, x + (R() - 0.5) * 10 * s, y - th, 22 * s, 13 * s, pal.bark, 1, (R() - 0.5) * 10 * s);
-  taper(g, x - 5 * s, y, x - 4 * s, y - th, 6 * s, 3 * s, pal.barkLit, 0.5);
-  clumps.slice(0, 7).forEach(([px, py]) => {
+  const ls = Math.sign(light[0]) * 5 * s; taper(g, x + ls, y, x + ls * 0.7, y - th, 6 * s, 3 * s, pal.barkLit, 0.6);
+  taper(g, x - ls, y, x - ls * 0.7, y - th, 7 * s, 4 * s, mixc(pal.bark, [20, 14, 30], 0.5), 0.5);
+  g.fillStyle = 'rgba(24,20,40,0.28)'; g.beginPath(); g.ellipse(x - light[0] * 16 * s, y + 3 * s, 46 * s, 6 * s, 0, 0, 6.3); g.fill();
+  for (let k = 0; k < 9; k++) { const u = (k / 8 - 0.5) * 2; taper(g, x + u * 8 * s, y - 12 * s, x + u * 21 * s, y + (3 - Math.abs(u) * 2) * s, 7 * s, 1.5 * s, mixc(pal.bark, u * ls > 0 ? pal.barkLit : [20, 14, 30], Math.abs(u) * 0.4), 1, u * 3 * s); }
+  clumps.slice(0, 11).forEach(([px, py]) => {
     const sx = x + (R() - 0.5) * 8 * s, sy = y - th * (0.75 + R() * 0.25);
     taper(g, sx, sy, px, py, 11 * s, 4 * s, pal.bark, 1, (R() - 0.5) * 30 * s);
-    branch(px, py, Math.atan2(py - sy, px - sx), 20 * s, 4 * s, 1);
   });
   clumps.sort((a, b) => a[1] - b[1]);
   // 暗部底层
@@ -90,6 +92,7 @@ function paintPine(g, x, y, s, R, o = {}) {
       const u = (R() - 0.5) * 2 * wd * 0.9;
       dab(g, x + u, ty + Math.abs(u / wd) * 12 * s - 3 * s, (4 + R() * 4) * s, (1.6 + R()) * s, Math.sign(u) * 0.25, jitter([238, 242, 250], R, 8), 0.9);
     }
+    resetT(g); // dab 会改坐标系，画下一层针叶前必须复位
   }
   resetT(g);
 }
@@ -116,7 +119,7 @@ function paintGrass(g, w, y0, y1, pal, R, o = {}) {
 
 // 水面：把水线以上的画面翻转作倒影，再叠水色和涟漪
 function paintWater(g, w, wy, h, tint, R) {
-  const tmp = mkCanvas(w, wy); tmp.getContext('2d').drawImage(g.canvas, 0, 0);
+  const tmp = grab(g, w, wy);
   g.save(); g.translate(0, wy * 2); g.scale(1, -1); g.globalAlpha = 0.7; g.filter = 'blur(1.5px)'; g.drawImage(tmp, 0, 0); g.restore();
   vgrad(g, 0, wy, w, h - wy, [[0, tint, 0.2], [1, tint, 0.6]]);
   for (let i = 0; i < (w * (h - wy)) / 90; i++) {

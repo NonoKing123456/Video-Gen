@@ -34,20 +34,21 @@ function bloom(ctx, x, y, r, season, R, C, sway) {
   ctx.restore();
 }
 
+function flowerAt(i) { const R = rng(500 + i * 13); R(); return { x: 110 + ((i * 0.618 + 0.35) % 1) * 122, h: 30 + R() * 44, bend: (R() - 0.5) * 8, sz: 10 + R() * 4 }; }
+
 function drawCart(ctx, st, C, R) {
   const wood = C([166, 112, 66]), woodDk = C([102, 64, 38]), woodLt = C([206, 156, 102]);
   // 花束（在车厢后面先画茎叶）
-  const blooms = [];
-  for (let i = 0; i < 15; i++) {
-    const bx = 108 + R() * 124, h = 34 + R() * 46;
-    const sway = Math.sin(st.t * 1.8 + i * 1.3) * 0.08;
-    const tx = bx + Math.sin(sway) * h, ty = -74 - h;
-    taper(ctx, bx, -70, tx, ty, 3, 2, C([74, 112, 58]), 1, (R() - 0.5) * 8);
-    ctx.fillStyle = rgb(C([92, 140, 70]));
-    ctx.beginPath(); ctx.ellipse(lerp(bx, tx, 0.5) + 6, lerp(-70, ty, 0.5), 9, 3.5, -0.6, 0, 6.3); ctx.fill();
-    blooms.push([tx, ty, 9 + R() * 5, sway]);
+  const blooms = [], total = st.flowers ?? 15;
+  for (let i = 0; i < Math.min(15, total); i++) {
+    const F = flowerAt(i), sway = Math.sin(st.t * 1.8 + i * 1.3) * 0.08, tx = F.x + Math.sin(sway) * F.h, ty = -74 - F.h;
+    taper(ctx, F.x, -70, tx, ty, 6, 4.6, C([38, 64, 40]), 1, F.bend);
+    taper(ctx, F.x, -70, tx, ty, 4, 3, C([104, 154, 78]), 1, F.bend);
+    ctx.fillStyle = rgb(C([92, 140, 70])); ctx.strokeStyle = rgb(C([38, 64, 40])); ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.ellipse(lerp(F.x, tx, 0.5) + 6, lerp(-70, ty, 0.5), 9, 3.5, -0.6, 0, 6.3); ctx.fill(); ctx.stroke();
+    blooms.push([tx, ty, F.sz, sway, i]);
   }
-  blooms.sort((a, b) => a[1] - b[1]).forEach(b => bloom(ctx, b[0], b[1], b[2], st.season, R, C, b[3]));
+  blooms.sort((a, b) => a[1] - b[1]).forEach(b => bloom(ctx, b[0], b[1], b[2], st.season, rng(900 + b[4] * 7), C, b[3]));
   // 车厢
   ctx.fillStyle = rgb(wood); ctx.fillRect(100, -80, 142, 50);
   for (let k = 0; k < 4; k++) { // 木板
@@ -60,11 +61,12 @@ function drawCart(ctx, st, C, R) {
   }
   ctx.fillStyle = rgb(woodDk);
   ctx.fillRect(98, -82, 6, 54); ctx.fillRect(238, -82, 6, 54); ctx.fillRect(98, -84, 146, 5);
-  ctx.strokeStyle = rgb(C([38, 24, 20])); ctx.lineWidth = 2.6; ctx.strokeRect(98, -84, 146, 56); // 描边
+  ctx.fillStyle = rgb(woodDk); ctx.fillRect(98, -31, 146, 3.5);
+  ctx.strokeStyle = rgb(C([62, 42, 34])); ctx.lineWidth = 2; ctx.strokeRect(98, -84, 146, 56); // 描边
   ctx.fillStyle = 'rgba(30,20,20,0.25)'; ctx.fillRect(100, -36, 142, 6); // 车厢底部阴影
   if (st.season === 3) { ctx.fillStyle = 'rgba(244,247,255,0.95)'; ctx.beginPath(); ctx.ellipse(170, -84, 74, 5, 0, 0, 6.3); ctx.fill(); }
   // 车把
-  taper(ctx, 102, -66, 82, -42, 6, 5, woodDk);
+  const gEnd = st.rest ? [66, -4] : st.gl || [GRIP[0] - 4, GRIP[1]]; limb(ctx, [[104, -42], [(104 + gEnd[0]) / 2, (-42 + gEnd[1]) / 2], gEnd], 5, 5, woodLt, C([62, 42, 34])); // 直木车把
   // 轮子
   [130, 212].forEach(wx => {
     const r = 17, a0 = (st.dist || 0) / r;

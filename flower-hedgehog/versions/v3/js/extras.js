@@ -1,0 +1,81 @@
+// 新机位用的角色画法：小鸟、俯视、背影，以及各场景的光
+const LIGHT = {
+  dusk: { dir: [0.9, -0.4], amb: [120, 70, 90], ambK: 0.2, key: [255, 206, 130], rim: 3, rimK: 0.95, shade: 0.5, dark: [40, 30, 70], sh: 0.4 },
+  sunset: { dir: [0.75, -0.5], amb: [62, 28, 74], ambK: 0.56, key: [255, 190, 110], rim: 2.4, rimK: 1, shade: 0.45, dark: [50, 24, 76], sh: 0.45 },
+  maple: { dir: [0.55, -0.8], amb: [214, 130, 60], ambK: 0.12, key: [255, 226, 160], rim: 2.6, rimK: 0.8, shade: 0.38, dark: [90, 36, 40], sh: 0.36 },
+  snow: { dir: [0.8, -0.4], amb: [80, 84, 150], ambK: 0.3, key: [255, 196, 186], rim: 2, rimK: 0.75, shade: 0.4, dark: [40, 44, 104], sh: 0.35 },
+  night: { dir: [0.9, -0.2], amb: [30, 40, 100], ambK: 0.42, key: [255, 190, 110], rim: 2.6, rimK: 0.9, shade: 0.4, dark: [16, 22, 66], sh: 0.4 },
+  door: { dir: [1, -0.15], amb: [60, 40, 70], ambK: 0.22, key: [255, 206, 136], rim: 4, rimK: 0.95, shade: 0.6, dark: [26, 22, 60], sh: 0.45 },
+};
+function drawBird(g, x, y, s, o) {
+  g.save(); g.translate(x, y); g.scale(s * (o.flip ? -1 : 1), s); g.rotate(o.ang || 0);
+  g.lineWidth = 1.2; g.strokeStyle = 'rgb(58,44,44)';
+  if (!o.fly) { g.beginPath(); g.moveTo(-2, 8); g.lineTo(-3, 15); g.moveTo(3, 8); g.lineTo(3, 15); g.stroke(); }
+  taper(g, -8, 2, -24, 6, 8, 3, [84, 104, 130]);
+  g.fillStyle = 'rgb(104,128,156)'; g.beginPath(); g.ellipse(0, 0, 13, 10, -0.25, 0, 6.3); g.fill(); g.stroke();
+  g.fillStyle = 'rgb(236,140,84)'; g.beginPath(); g.ellipse(5, 3, 8, 7, -0.2, 0, 6.3); g.fill();
+  g.fillStyle = 'rgb(104,128,156)'; g.beginPath(); g.arc(10, -8, 7.4, 0, 6.3); g.fill(); g.stroke();
+  g.fillStyle = 'rgb(244,186,72)'; g.beginPath(); g.moveTo(16, -10); g.lineTo(23, -7); g.lineTo(16, -5); g.fill();
+  g.fillStyle = '#22181a'; g.beginPath(); g.arc(12, -9.5, 1.7, 0, 6.3); g.fill();
+  g.save(); g.translate(-2, -3); g.rotate(o.fly ? Math.sin(o.t * 26) * 1.1 - 0.4 : 0.35);
+  g.fillStyle = 'rgb(76,96,124)'; g.beginPath(); g.ellipse(-7, 0, o.fly ? 17 : 10, 5.4, 0, 0, 6.3); g.fill(); g.stroke(); g.restore();
+  if (o.carry) { taper(g, 14, -2, 30, 4, 2, 1.6, [84, 124, 66]); g.save(); g.translate(34, 4); g.rotate(1.3); bloom(g, 0, 0, 9, o.season || 0, rng(998), c => c, 0); g.restore(); }
+  g.restore();
+}
+// 小鸟取花：t0 飞到，t0+0.8 衔住，随后飞走。返回此刻车上应剩的花数
+function birdTake(c, env, hx, hy, s, n, t0, bs, season, dirOut = 1, light) {
+  const T = env.t - t0, F = flowerAt(n - 1);
+  if (T < -1 || T > 2.6) return T >= 0.8 ? n - 1 : n;
+  const fx = hx + F.x * s, fy = hy + (-74 - F.h) * s, inn = ease((T + 1) / 1), go = clamp((T - 0.8) / 1.8), peck = T > 0.25 && T < 0.8 ? Math.sin((T - 0.25) / 0.55 * 3.14) : 0;
+  const sx = fx + 18 * bs, sy = fy - 2 * bs;
+  const bx = go ? sx + dirOut * go * go * 720 : lerp(sx + 480 * dirOut, sx, inn), by = go ? sy - Math.sin(go * 1.57) * 330 - go * go * 160 : lerp(sy - 300, sy, inn) - Math.sin(inn * 3.14) * 26 + peck * 5;
+  const flip = go > 0.04 ? dirOut < 0 : dirOut > 0;
+  litSprite(c, g => { applyCam(g, env.cam, 1); drawBird(g, bx - peck * 5 * bs, by, bs, { t: env.t, fly: inn < 0.98 || go > 0, flip, ang: peck * 0.3, carry: T >= 0.8, season }); }, Object.assign({ sh: 0 }, light || DAY));
+  return T >= 0.8 ? n - 1 : n;
+}
+// 俯视：朝上走，花车在前
+function drawTop(g, x, y, s, ang, st) {
+  const ph = st.dist / 46, INK = [62, 42, 34];
+  g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s);
+  g.fillStyle = 'rgba(40,16,30,0.3)'; g.beginPath(); g.ellipse(12, 10, 34, 34, 0, 0, 6.3); g.fill(); g.fillRect(-26, -178, 78, 110);
+  g.fillStyle = 'rgb(60,44,34)'; [[-40, -150], [34, -150], [-40, -96], [34, -96]].forEach(([a, b]) => g.fillRect(a, b, 6, 26));
+  g.fillStyle = 'rgb(112,74,44)'; g.fillRect(-34, -184, 68, 114); g.strokeStyle = rgb(INK); g.lineWidth = 2; g.strokeRect(-34, -184, 68, 114);
+  g.fillStyle = 'rgb(64,42,30)'; g.fillRect(-28, -178, 56, 102);
+  limb(g, [[-22, -70], [-24, -50], [-22, -34]], 5, 5, [206, 156, 102], INK); limb(g, [[22, -70], [24, -50], [22, -34]], 5, 5, [206, 156, 102], INK);
+  const R = rng(3); for (let i = 0; i < st.flowers; i++) bloom(g, -16 + R() * 32, -168 + R() * 84, 15, st.season, R, c => c, R() * 6);
+  [[-1, 0], [1, 0.5]].forEach(([sd, o]) => { const f = Math.sin((ph + o) * 6.283) * 16; g.fillStyle = 'rgb(150,112,80)'; g.beginPath(); g.ellipse(sd * 12, f - 8, 7, 11, 0, 0, 6.3); g.fill(); });
+  limb(g, [[-18, -6], [-26, -20], [-22, -36]], 9, 9, [84, 106, 98], INK); limb(g, [[18, -6], [26, -20], [22, -36]], 9, 9, [84, 106, 98], INK);
+  g.rotate(Math.sin(ph * 6.283) * 0.06);
+  g.fillStyle = 'rgb(84,106,98)'; g.beginPath(); g.ellipse(0, 2, 26, 22, 0, 0, 6.3); g.fill();
+  spines(g, 0, 4, 22, 20, 0.2, 2.95, 26, 22, 61, 0.5, INK);
+  g.fillStyle = 'rgb(206,170,130)'; g.strokeStyle = rgb(INK); g.beginPath(); g.ellipse(0, -15, 15, 17, 0, 0, 6.3); g.fill(); g.stroke();
+  g.fillStyle = 'rgb(44,30,28)'; g.beginPath(); g.arc(0, -32, 4, 0, 6.3); g.fill();
+  g.fillStyle = 'rgb(96,72,54)'; g.beginPath(); g.ellipse(0, -4, 17, 18, 0, 0, 6.3); g.fill();
+  spines(g, 0, -8, 16, 16, 0, 3.14, 20, 20, 63, 0.5, INK); spines(g, 0, -12, 9, 8, 0.1, 3.0, 12, 14, 65, 0.5, INK); spines(g, 0, -2, 8, 8, 0.2, 2.9, 14, 18, 64, 0.5, INK);
+  g.restore();
+}
+// 背影
+function drawBack(g, x, y, s, st) {
+  const ph = st.dist / 46, INK = [62, 42, 34], bob = -Math.abs(Math.sin(ph * 6.283)) * 3;
+  g.save(); g.translate(x, y); g.scale(s, s);
+  [-56, 56].forEach(a => { g.fillStyle = 'rgb(52,38,34)'; g.beginPath(); g.ellipse(a, -18, 5, 17, 0, 0, 6.3); g.fill(); g.strokeStyle = 'rgb(116,84,60)'; g.lineWidth = 1.4; for (let k = -2; k <= 2; k++) { const yy = -18 + (((k * 7 + st.dist * 0.8) % 34 + 51) % 34 - 17); g.beginPath(); g.moveTo(a - 3.5, yy); g.lineTo(a + 3.5, yy); g.stroke(); } });
+  g.fillStyle = 'rgb(140,94,58)'; g.strokeStyle = rgb(INK); g.lineWidth = 2; g.fillRect(-50, -74, 100, 48); g.strokeRect(-50, -74, 100, 48);
+  for (let k = 1; k < 4; k++) { g.strokeStyle = 'rgba(70,42,28,0.7)'; g.beginPath(); g.moveTo(-50, -74 + k * 12); g.lineTo(50, -74 + k * 12); g.stroke(); }
+  g.fillStyle = 'rgb(246,248,255)'; g.beginPath(); g.ellipse(0, -75, 50, 5, 0, 0, 6.3); g.fill();
+  taper(g, 40, -74, 43, -110, 5, 4, [38, 64, 40]); taper(g, 40, -74, 43, -110, 3.4, 2.6, [104, 154, 78]); bloom(g, 43, -114, 12, 3, rng(2), c => c, Math.sin(st.t * 2) * 0.1);
+  [[-1, 0], [1, 0.5]].forEach(([sd, o]) => { const u = Math.sin((ph + o) * 6.283); limb(g, [[sd * 9, -22], [sd * 10, -14], [sd * 9, -5 - Math.max(0, u) * 7]], 12, 11, [160, 122, 90], INK); });
+  g.translate(0, bob); g.rotate(Math.sin(ph * 6.283) * 0.05);
+  [-1, 1].forEach(d => limb(g, [[d * 22, -64], [d * 37, -56], [d * 35, -44]], 11, 10, [84, 106, 98], INK));
+  // 背刺：从上到下一排压一排，都朝下外侧
+  const rows = (cy0, cy1, rx, n, len, seed) => {
+    const R = rng(seed), q = [], N = 12;
+    for (let r = 0; r < N; r++) { const v = r / (N - 1), cy = lerp(cy0, cy1, v), hw = rx * Math.sqrt(Math.max(0.06, 1 - Math.pow(v * 1.9 - 0.95, 2))); for (let i = 0; i < n; i++) { const u = ((i + (r % 2) * 0.5 + R() * 0.4) / n - 0.5) * 2, px = u * hw, a = Math.PI / 2 - u * 0.95 + (v < 0.18 ? -u * 1.1 : 0); q.push([px, cy, px + Math.cos(a) * len, cy + Math.sin(a) * len * (0.8 + R() * 0.3), R()]); } }
+    q.forEach(k => { taper(g, k[0], k[1], k[2], k[3], 6, 1.4, INK); taper(g, k[0], k[1], k[2], k[3], 4.2, 0.3, mixc([84, 62, 46], [118, 88, 62], k[4])); taper(g, lerp(k[0], k[2], 0.5), lerp(k[1], k[3], 0.5), k[2], k[3], 2.4, 0.2, mixc([206, 182, 146], [244, 228, 198], k[4])); });
+  };
+  g.fillStyle = 'rgb(84,62,46)'; g.beginPath(); g.ellipse(0, -50, 30, 37, 0, 0, 6.3); g.fill(); rows(-82, -22, 29, 13, 17, 71);
+  g.fillStyle = 'rgb(196,158,122)'; g.strokeStyle = rgb(INK); g.lineWidth = 1.6; [-1, 1].forEach(d => { g.beginPath(); g.ellipse(d * 22, -112, 7, 8.5, d * 0.3, 0, 6.3); g.fill(); g.stroke(); });
+  g.fillStyle = 'rgb(84,62,46)'; g.beginPath(); g.ellipse(0, -100, 24, 24, 0, 0, 6.3); g.fill(); rows(-122, -86, 23, 11, 15, 81);
+  for (let i = 0; i < 13; i++) { const a = -2.75 + i * 0.196; taper(g, Math.cos(a) * 20, -102 + Math.sin(a) * 19, Math.cos(a) * 36, -102 + Math.sin(a) * 35, 5.4, 0.6, INK); taper(g, Math.cos(a) * 21, -102 + Math.sin(a) * 20, Math.cos(a) * 35, -102 + Math.sin(a) * 34, 3.4, 0.2, [206, 182, 146]); }
+  limb(g, [[-22, -78], [0, -70], [22, -78]], 13, 13, [184, 46, 44], INK); limb(g, [[8, -74], [16, -58], [12 + Math.sin(st.t * 4) * 3, -42]], 11, 9, [160, 36, 38], INK);
+  g.restore();
+}

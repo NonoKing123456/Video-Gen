@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>卖花的老刺猬</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0e0a09; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #wrap { position: relative; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; }
+  #cv { width: 100%; height: 100%; display: block; }
+  #ov { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+        font: 32px "KaiTi", "STKaiti", serif; color: #fff6ea; background: rgba(20,12,10,.3);
+        cursor: pointer; user-select: none; letter-spacing: 4px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div id="ov">▶ 点击播放（有配乐）</div>
+</div>
+<script>
+// 按顺序加载脚本，带时间戳避免浏览器缓存旧版本
+const FILES = ['paint.js', 'land.js', 'sky.js', 'flora.js', 'build.js', 'grass.js', 'cart.js', 'hero.js', 'extras.js', 'fx.js', 'kit.js', 'shots-spring.js', 'shots-spring2.js', 'shots-summer.js', 'shots-autumn.js', 'shots-winter.js', 'shots-new.js', 'shots-v5.js', 'music.js', 'export.js', 'film.js'];
+(async () => {
+  for (const f of FILES) await new Promise((ok, bad) => {
+    const el = document.createElement('script'); el.src = 'js/' + f + '?v=' + Date.now();
+    el.onload = ok; el.onerror = bad; document.body.appendChild(el);
+  });
+})();
+</script>
+</body>
+</html>

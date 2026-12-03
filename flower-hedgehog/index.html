@@ -20,7 +20,7 @@
 </div>
 <script>
 // 按顺序加载脚本，带时间戳避免浏览器缓存旧版本
-const FILES = ['paint.js', 'land.js', 'sky.js', 'flora.js', 'build.js', 'grass.js', 'cart.js', 'hero.js', 'fx.js', 'kit.js', 'shots-spring.js', 'shots-spring2.js', 'shots-summer.js', 'shots-autumn.js', 'shots-winter.js', 'music.js', 'export.js', 'film.js'];
+const FILES = ['paint.js', 'land.js', 'sky.js', 'flora.js', 'build.js', 'grass.js', 'cart.js', 'hero.js', 'extras.js', 'fx.js', 'kit.js', 'shots-spring.js', 'shots-spring2.js', 'shots-summer.js', 'shots-autumn.js', 'shots-winter.js', 'shots-new.js', 'shots-v5.js', 'music.js', 'export.js', 'film.js'];
 (async () => {
   for (const f of FILES) await new Promise((ok, bad) => {
     const el = document.createElement('script'); el.src = 'js/' + f + '?v=' + Date.now();

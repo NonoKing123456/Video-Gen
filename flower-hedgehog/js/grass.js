@@ -52,7 +52,7 @@ function drawGrass(ctx, f, t, offX, o2 = {}) {
         if (x < -60 || x > W + 60) continue;
         // 风：持续的轻摆 + 一阵阵扫过的强风
         const gust = Math.pow(Math.max(0, Math.sin(b.x * 0.0035 - t * 1.3)), 3);
-        const sway = (Math.sin(t * 1.9 + b.ph) * 0.18 + Math.sin(t * 0.8 + b.x * 0.006) * 0.25 + gust * 0.9) * amp * b.soft;
+        const sway = (Math.sin(t * 1.9 + b.ph) * 0.18 + Math.sin(t * 0.8 + b.x * 0.006) * 0.25 + gust * 0.34) * amp * b.soft;
         const a = -Math.PI / 2 + b.lean + sway;
         const tx = x + Math.cos(a) * b.len, ty = b.y + Math.sin(a) * b.len * (1 - gust * 0.15 * amp);
         const cx = x + Math.cos(a) * b.len * 0.15, cy = b.y - b.len * 0.55;
@@ -69,7 +69,7 @@ function drawGrass(ctx, f, t, offX, o2 = {}) {
   }
   // 草尖上的小花
   for (const [x, y, c, w] of flowers) {
-    const r = 1.2 + w * 0.9;
+    const r = 1 + w * 0.5;
     ctx.fillStyle = rgb(C(c));
     for (let p = 0; p < 5; p++) { const a = p * 1.257; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.75, 0, 6.3); ctx.fill(); }
     ctx.fillStyle = rgb(C([250, 222, 120])); ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, 6.3); ctx.fill();

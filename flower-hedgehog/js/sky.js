@@ -14,11 +14,18 @@ function paintTower(g, cx, base, wd, ht, o, R) {
       puffs.push([cx + (R() - 0.5) * rowW * 0.8 + Math.sin(t * 2.5) * wd * 0.06, base - t * ht + (R() - 0.5) * 18, r]);
     }
   }
-  // 去掉和别的云团不相连的孤立小球
-  for (let i = puffs.length - 1; i >= 0; i--) {
-    const [x, y, r] = puffs[i];
-    if (!puffs.some((p, j) => j !== i && Math.hypot(p[0] - x, p[1] - y) < (p[2] + r) * 0.8)) puffs.splice(i, 1);
-  }
+  // 只保留最大的一块连通云团（去掉飘在外面的小球）
+  const seen = new Set(); let bestC = [];
+  puffs.forEach((_, i0) => {
+    if (seen.has(i0)) return;
+    const q = [i0], comp = []; seen.add(i0);
+    while (q.length) {
+      const a = q.pop(); comp.push(puffs[a]);
+      puffs.forEach((p, b) => { if (!seen.has(b) && Math.hypot(p[0] - puffs[a][0], p[1] - puffs[a][1]) < (p[2] + puffs[a][2]) * 0.8) { seen.add(b); q.push(b); } });
+    }
+    if (comp.length > bestC.length) bestC = comp;
+  });
+  puffs.length = 0; puffs.push(...bestC);
   // 每个云团的上沿再长出几个小卷云，让轮廓更碎
   puffs.slice().forEach(([x, y, r]) => {
     for (let k = 0; k < 3; k++) {
