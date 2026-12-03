@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video-Gen · 用代码画的动画短片</title>
+<meta name="description" content="两部动画短片：卖花的老刺猬、深海图书馆。画面和声音全部由代码生成。">
+<meta property="og:title" content="Video-Gen · 用代码画的动画短片">
+<meta property="og:description" content="两部动画短片，画面和声音全部由代码生成。">
+<meta property="og:image" content="https://nonoking123456.github.io/Video-Gen/site/hh-poster.webp">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23c8323f'/><circle cx='8' cy='8' r='2.4' fill='%23f7d36b'/></svg>">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 17px/1.7 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .film { --pad: clamp(20px, 5vw, 64px); padding: clamp(40px, 7vw, 88px) var(--pad); background: var(--bg); color: var(--ink); }
+  .film > * { max-width: 1120px; margin-inline: auto; }
+  #hedgehog { --bg: #d6e8f3; --ink: #1d3146; --soft: #43596e; --accent: #b02a38; --on: #fff; --line: #a9c4d6; }
+  #library { --bg: #0c1827; --ink: #efe3c8; --soft: #a9b4be; --accent: #ffc46b; --on: #1b1620; --line: #2b4056; }
+  h1, h2 { font-family: "KaiTi", "Kaiti SC", "STKaiti", serif; font-weight: 400; line-height: 1.15; margin: 0; text-wrap: balance; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; padding-bottom: clamp(32px, 5vw, 56px); }
+  h1 { font-size: clamp(22px, 3vw, 28px); }
+  h2 { font-size: clamp(36px, 6vw, 60px); }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px 48px; align-items: end; padding-bottom: 28px; }
+  .head p { margin: 0; max-width: 34em; }
+  .meta { color: var(--soft); font-size: 15px; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; }
+  .strip { list-style: none; padding: 14px 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-block: 0; }
+  .strip button { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; font-size: 15px; color: var(--soft); border-radius: 4px; }
+  .strip img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; margin-bottom: 6px; }
+  .strip button:hover { color: var(--ink); }
+  .strip button[aria-current="true"] { color: var(--accent); }
+  .strip button[aria-current="true"] img { outline: 3px solid var(--accent); outline-offset: 2px; }
+  a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  a:hover { color: var(--accent); }
+  :focus-visible, .strip button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .links { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; padding-top: 28px; }
+  .links .main { background: var(--accent); color: var(--on); text-decoration: none; padding: 9px 20px; border-radius: 4px; }
+  .links .main:hover { filter: brightness(1.1); color: var(--on); }
+  .note { color: var(--soft); font-size: 15px; margin-block: 10px 0; }
+  footer { background: #0c1827; color: #a9b4be; padding: 0 clamp(20px, 5vw, 64px) 40px; font-size: 15px; }
+  footer p { max-width: 1120px; margin: 0 auto; border-top: 1px solid #2b4056; padding-top: 20px; }
+  @media (max-width: 760px) {
+    .head { grid-template-columns: 1fr; }
+    .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<main>
+<section class="film" id="hedgehog">
+  <header class="top">
+    <h1>用代码画的动画短片</h1>
+    <a href="https://github.com/NonoKing123456/Video-Gen">GitHub 仓库</a>
+  </header>
+  <div class="head">
+    <h2>卖花的老刺猬</h2>
+    <div>
+      <p>老刺猬推着一车花走过四季，小鸟每季衔走一朵。冬夜推开家门，那些花已经编成了花环。</p>
+      <p class="meta">60 秒，手绘风，1080p，有声音</p>
+    </div>
+  </div>
+  <video controls playsinline preload="none" poster="site/hh-poster.webp" src="flower-hedgehog/exports_compressed/v6_%E5%8D%96%E8%8A%B1%E7%9A%84%E8%80%81%E5%88%BA%E7%8C%AC_1080p30.mp4"></video>
+  <ul class="strip" aria-label="跳到片中的时刻">
+    <li><button data-t="7.5"><img src="site/hh-9.5.webp" alt="樱花隧道里，老刺猬推车迎面走来" width="480" height="270" loading="lazy">春</button></li>
+    <li><button data-t="15"><img src="site/hh-17.webp" alt="海边大云下推着向日葵" width="480" height="270" loading="lazy">夏</button></li>
+    <li><button data-t="30"><img src="site/hh-31.webp" alt="背影走向落日" width="480" height="270" loading="lazy">秋</button></li>
+    <li><button data-t="38.44"><img src="site/hh-39.2.webp" alt="田鼠用橡果换一朵菊花" width="480" height="270" loading="lazy">换花</button></li>
+    <li><button data-t="43.13"><img src="site/hh-45.webp" alt="雪山下的雪原" width="480" height="270" loading="lazy">冬</button></li>
+    <li><button data-t="54.38"><img src="site/hh-57.webp" alt="门口，孩子抱着最后一朵红花" width="480" height="270" loading="lazy">回家</button></li>
+  </ul>
+  <nav class="links" aria-label="卖花的老刺猬链接">
+    <a class="main" href="flower-hedgehog/">让浏览器现场画一遍</a>
+    <a href="https://github.com/NonoKing123456/Video-Gen/releases/tag/flower-hedgehog-v6">下载原画质</a>
+    <a href="https://github.com/NonoKing123456/Video-Gen/tree/main/flower-hedgehog">看源码</a>
+  </nav>
+  <p class="note">现场画要等半分钟左右，比较吃内存，请用电脑打开。</p>
+</section>
+
+<section class="film" id="library">
+  <div class="head">
+    <h2>深海图书馆</h2>
+    <div>
+      <p>潜水员沉入海底，发现一座被遗忘的图书馆。书页变成鱼群游走，每本书打开都是一段发光的回忆。</p>
+      <p class="meta">90 秒，复古插画风，1080p，有声音</p>
+    </div>
+  </div>
+  <video controls playsinline preload="none" poster="site/ds-poster.webp" src="deep-sea-library/exports_compressed/v9_%E6%B7%B1%E6%B5%B7%E5%9B%BE%E4%B9%A6%E9%A6%86_1080p24.mp4"></video>
+  <ul class="strip" aria-label="跳到片中的时刻">
+    <li><button data-t="6"><img src="site/ds-6.webp" alt="潜水员从帆船旁跳进海里" width="480" height="270" loading="lazy">入水</button></li>
+    <li><button data-t="25"><img src="site/ds-25.webp" alt="头灯照亮海底的图书馆" width="480" height="270" loading="lazy">发现</button></li>
+    <li><button data-t="45"><img src="site/ds-45.webp" alt="书页变成鱼游走" width="480" height="270" loading="lazy">书页成鱼</button></li>
+    <li><button data-t="53"><img src="site/ds-53.webp" alt="打开的书发出光" width="480" height="270" loading="lazy">翻开</button></li>
+    <li><button data-t="72"><img src="site/ds-72.webp" alt="回忆像泡泡一样升起" width="480" height="270" loading="lazy">回忆泡泡</button></li>
+    <li><button data-t="86"><img src="site/ds-86.webp" alt="潜水员带着一本书上浮" width="480" height="270" loading="lazy">浮出</button></li>
+  </ul>
+  <nav class="links" aria-label="深海图书馆链接">
+    <a class="main" href="https://github.com/NonoKing123456/Video-Gen/releases/tag/v9">下载原画质</a>
+    <a href="https://github.com/NonoKing123456/Video-Gen/tree/main/deep-sea-library">看源码</a>
+  </nav>
+</section>
+</main>
+<footer><p>画面和声音都由程序生成，没有用图片、模型或音频素材。</p></footer>
+<script>
+// 点剧照：跳到那一刻播放；播放时高亮当前段落；同时只播一部
+document.querySelectorAll('.film').forEach(film => {
+  const v = film.querySelector('video'), bs = [...film.querySelectorAll('.strip button')];
+  const seek = t => { v.currentTime = t; v.play().catch(() => {}); };
+  bs.forEach(b => b.addEventListener('click', () => {
+    const t = +b.dataset.t;
+    if (v.readyState >= 1) seek(t);
+    else { v.addEventListener('loadedmetadata', () => seek(t), { once: true }); v.preload = 'auto'; v.load(); }
+    v.scrollIntoView({ block: 'center' });
+  }));
+  v.addEventListener('timeupdate', () => {
+    let cur = null; bs.forEach(b => { if (v.currentTime >= +b.dataset.t - 0.05) cur = b; });
+    bs.forEach(b => b.setAttribute('aria-current', b === cur));
+  });
+  v.addEventListener('play', () => document.querySelectorAll('video').forEach(o => o !== v && o.pause()));
+});
+</script>
+</body>
+</html>
