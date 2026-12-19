@@ -4,7 +4,7 @@
 
 **在线观看：<https://nonoking123456.github.io/Video-Gen/>**
 
-每部作品一个文件夹，里面有完整源码、分镜、各版本记录和压缩版成片。
+每部作品一个文件夹，包含作品说明和压缩版成片。已收录的源码、分镜和版本记录见各自目录。
 
 ## 作品
 
@@ -27,6 +27,16 @@
 - 技术：Node.js + `@napi-rs/canvas` 逐帧绘制，噪声与振荡器合成声音
 - 规格：1920×1080 / 24fps，v1–v9 共 9 个版本
 - 成片：[各版本压缩版](deep-sea-library/exports_compressed/) · [v9 原画质（Release）](https://github.com/NonoKing123456/Video-Gen/releases/tag/v9)
+
+### [POM! 开一罐好心情](pom/) · 20 秒 · 2D 汽水广告
+
+[![POM! 开一罐好心情](site/pom-poster.webp)](https://nonoking123456.github.io/Video-Gen/#pom)
+
+一颗戴墨镜的橙子踩着滑板冲上半空。拉环一响，它又出现在汽水罐上。
+
+- 画面由 Python 和 Skia 逐帧绘制，配乐与拟音由 NumPy 和 SciPy 合成。
+- 两个版本均为 1920×1080、60 fps，含立体声。
+- [在线观看](https://nonoking123456.github.io/Video-Gen/#pom) · [轻量版 7.8 MB](pom/exports_compressed/pom-1080p60.mp4) · [原画质 87.7 MB](https://github.com/NonoKing123456/Video-Gen/releases/download/pom-v1/POM-1080p60.mp4)
 
 ## 目录约定
 

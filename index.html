@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video-Gen · 用代码画的动画短片</title>
-<meta name="description" content="两部动画短片：卖花的老刺猬、深海图书馆。画面和声音全部由代码生成。">
+<meta name="description" content="三部动画短片，收录《卖花的老刺猬》《深海图书馆》和《POM! 开一罐好心情》。画面和声音全部由代码生成。">
 <meta property="og:title" content="Video-Gen · 用代码画的动画短片">
-<meta property="og:description" content="两部动画短片，画面和声音全部由代码生成。">
+<meta property="og:description" content="三部动画短片，画面和声音全部由代码生成。">
 <meta property="og:image" content="https://nonoking123456.github.io/Video-Gen/site/hh-poster.webp">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23c8323f'/><circle cx='8' cy='8' r='2.4' fill='%23f7d36b'/></svg>">
 <style>
@@ -45,6 +45,12 @@
     .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  #pom { --bg: #fff1c8; --ink: #21152b; --soft: #58443b; --accent: #243ed6; --on: #fff; --line: #e4c990; background: linear-gradient(155deg,#fff5d8,#ffe38c); }
+  #pom h2 { font: 900 clamp(34px,4.2vw,56px)/1.16 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: -.045em; }
+  #pom h2 span { color: #233dd5; font-style: italic; white-space: nowrap; }
+  .contents { display: flex; flex-wrap: wrap; gap: .3em 1.25em; font-size: 15px; }
+  #pom video { border-radius: 10px; outline: 2px solid var(--ink); }
+  @media (max-width: 760px) { #pom h2 { font-size: clamp(26px,7vw,42px); } }
 </style>
 </head>
 <body>
@@ -52,7 +58,12 @@
 <section class="film" id="hedgehog">
   <header class="top">
     <h1>用代码画的动画短片</h1>
-    <a href="https://github.com/NonoKing123456/Video-Gen">GitHub 仓库</a>
+    <nav class="contents" aria-label="作品导航">
+      <a href="#hedgehog">卖花的老刺猬</a>
+      <a href="#library">深海图书馆</a>
+      <a href="#pom">POM!</a>
+      <a href="https://github.com/NonoKing123456/Video-Gen">GitHub 仓库</a>
+    </nav>
   </header>
   <div class="head">
     <h2>卖花的老刺猬</h2>
@@ -98,6 +109,32 @@
   <nav class="links" aria-label="深海图书馆链接">
     <a class="main" href="https://github.com/NonoKing123456/Video-Gen/releases/tag/v9">下载原画质</a>
     <a href="https://github.com/NonoKing123456/Video-Gen/tree/main/deep-sea-library">看源码</a>
+  </nav>
+</section>
+
+<section class="film" id="pom" aria-labelledby="pom-title">
+  <div class="head">
+    <h2 id="pom-title"><span>POM!</span> 开一罐好心情</h2>
+    <div>
+      <p>一颗戴墨镜的橙子踩着滑板冲上半空。拉环一响，它又出现在汽水罐上。</p>
+      <p class="meta">20 秒 · 橙味汽水概念广告 · 1080p / 60 fps · 立体声</p>
+    </div>
+  </div>
+  <video controls playsinline preload="none" width="1920" height="1080" style="height:auto" aria-label="POM! 开一罐好心情" poster="site/pom-poster.webp" src="pom/exports_compressed/pom-1080p60.mp4">
+    <a href="pom/exports_compressed/pom-1080p60.mp4">打开 MP4 视频</a>
+  </video>
+  <ul class="strip" aria-label="跳到 POM! 片中的时刻">
+    <li><button type="button" data-t="0"><img src="site/pom-ride.webp" alt="墨镜里的标志逐渐拉远，橙子踩着滑板腾空" width="480" height="270" loading="lazy">起跳</button></li>
+    <li><button type="button" data-t="5.5"><img src="site/pom-slice.webp" alt="一颗橙子在空中变成切片" width="480" height="270" loading="lazy">切橙</button></li>
+    <li><button type="button" data-t="7.1"><img src="site/pom-juice.webp" alt="橙片和绿叶围绕 JUICY 跳出" width="480" height="270" loading="lazy">果汁</button></li>
+    <li><button type="button" data-t="9.14"><img src="site/pom-fizz.webp" alt="气泡托起 FIZZY 字样" width="480" height="270" loading="lazy">气泡</button></li>
+    <li><button type="button" data-t="11.53"><img src="site/pom-pop.webp" alt="红色拉环弹开，泡沫涌出罐口" width="480" height="270" loading="lazy">开罐</button></li>
+    <li><button type="button" data-t="13"><img src="site/pom-pom.webp" alt="橙味汽水罐从浪花中跃起" width="480" height="270" loading="lazy">亮相</button></li>
+  </ul>
+  <nav class="links" aria-label="POM! 下载和作品说明">
+    <a class="main" href="pom/exports_compressed/pom-1080p60.mp4" download="POM-web-1080p60.mp4">下载轻量版 · 7.8 MB</a>
+    <a href="https://github.com/NonoKing123456/Video-Gen/releases/download/pom-v1/POM-1080p60.mp4">下载原画质 · 87.7 MB</a>
+    <a href="https://github.com/NonoKing123456/Video-Gen/tree/main/pom">作品说明</a>
   </nav>
 </section>
 </main>
