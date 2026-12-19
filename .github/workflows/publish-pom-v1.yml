@@ -1,0 +1,43 @@
+name: Publish POM! original MP4
+on:
+  push:
+    branches: [publish/pom-v1]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Assemble and verify the original film
+        shell: bash
+        run: |
+          set -euo pipefail
+          while read -r part; do
+            gh api "repos/$GH_REPO/git/blobs/$part" -H 'Accept: application/vnd.github.raw+json' >> POM-1080p60.mp4
+          done <<'PARTS'
+          99d00c1200db5ac2fd1c2f9ef6dd5fb50f200667
+          ad57943ffc17ddd73c2b170939d81df983a28dcb
+          934ab82602cb1446e733e2503ba79b8c3f249ed0
+          e34f1f8ad1b8d017d30e8f5aa7c965e582d2afd1
+          df053b4d93aa111322e5cdbdae9c65001194f8e8
+          b17f0a1e77e8143933898ebe92d9e20149f485b8
+          7a1ced097b67397e2f9ed7e76fd5b8211c1c570c
+          92b58fd53c93cd20cff4736c2aa5517e0ec26823
+          0b2d50e943ab2f34f212ad0b5463143c54770fb9
+          4501e43aa02809908053a9bfaf82bdd82a9947a7
+          e99e28016f15b0b4f0380d02e994f2a24b095bf9
+          c02d96a21fdf2c8fb57cbec3b2287a0726f46efe
+          PARTS
+          echo "1f03b1486231eb2ed3a8f2a11971161eaddce28d0cdc9b7c51576dd6ca61ad37  POM-1080p60.mp4" | sha256sum --check
+      - name: Publish verified master on the project release
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create pom-v1 POM-1080p60.mp4 \
+            --target 'c49336b01c7568a5a208eaeba982c77adf91f258' \
+            --title 'POM! 开一罐好心情 · v1' \
+            --notes '20 秒橙味汽水概念广告。原画版为 1920×1080，60 fps，AAC 立体声。[在线播放轻量版](https://nonoking123456.github.io/Video-Gen/#pom)。'
